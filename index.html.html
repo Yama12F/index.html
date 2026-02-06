@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teka Teki Misterius</title>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #6d28d9;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            background-image: radial-gradient(circle at top right, #2e1065, transparent),
+                              radial-gradient(circle at bottom left, #064e3b, transparent);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 24px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #d8b4fe);
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Stats */
+        .header-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Riddle Content */
+        .riddle-box {
+            margin-bottom: 30px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .riddle-text {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            font-weight: 500;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Options */
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            background: var(--secondary) !important;
+            border-color: var(--secondary);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background: var(--danger) !important;
+            border-color: var(--danger);
+            color: white;
+            animation: shake 0.4s ease;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border: 5px solid var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .btn-restart {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .btn-restart:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Responsive Mobile */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 24px;
+                border-radius: 0;
+                height: 100vh;
+                max-width: none;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Main Quiz UI -->
+        <div id="quiz-view">
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="header-stats">
+                <span id="question-number">Soal 1/5</span>
+                <span id="score-text">Skor: 0</span>
+            </div>
+
+            <div class="riddle-box">
+                <p class="riddle-text" id="riddle-text">Memuat teka-teki...</p>
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- Pilihan jawaban diisi via JS -->
+            </div>
+        </div>
+
+        <!-- Result UI -->
+        <div class="result-screen" id="result-view">
+            <h2 style="font-size: 1.8rem; margin-bottom: 10px;">Misteri Terpecahkan!</h2>
+            <p style="color: var(--text-muted);">Skor Akhir Kamu:</p>
+            <div class="score-circle" id="final-score">0</div>
+            <p id="feedback-msg" style="margin-bottom: 20px; font-weight: 500;"></p>
+            <button class="btn-restart" onclick="game.start()">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        const riddleBank = [
+            { q: "Aku punya kota, tapi tidak punya rumah. Aku punya gunung, tapi tidak punya pohon. Aku punya air, tapi tidak punya ikan. Siapakah aku?", a: "Peta", options: ["Peta", "Lukisan", "Mimpi", "Globe"] },
+            { q: "Aku selalu ada di depanmu tapi tidak bisa dilihat. Siapakah aku?", a: "Masa Depan", options: ["Angin", "Bayangan", "Masa Depan", "Pikiran"] },
+            { q: "Apa yang penuh dengan lubang tapi masih bisa menampung air?", a: "Spons", options: ["Saringan", "Spons", "Net", "Handuk"] },
+            { q: "Semakin banyak kamu mengambilnya, semakin besar lubang yang kamu tinggalkan. Apa itu?", a: "Langkah Kaki", options: ["Tanah", "Langkah Kaki", "Uang", "Waktu"] },
+            { q: "Aku bisa pecah tanpa disentuh atau dijatuhkan. Apa aku?", a: "Janji", options: ["Janji", "Hati", "Es", "Suara"] },
+            { q: "Apa yang memiliki satu mata tapi tidak bisa melihat?", a: "Jarum", options: ["Badai", "Jarum", "Kentang", "Gergaji"] },
+            { q: "Orang yang membuatnya tidak membutuhkannya. Orang yang membelinya tidak memakainya. Orang yang memakainya tidak tahu. Apa itu?", a: "Peti Mati", options: ["Baju Tidur", "Sepatu", "Peti Mati", "Kacamata"] },
+            { q: "Apa yang naik tapi tidak pernah turun?", a: "Umur", options: ["Suhu", "Umur", "Balon", "Asap"] }
+        ];
+
+        const game = {
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            isProcessing: false,
+
+            shuffle(array) {
+                return array.sort(() => Math.random() - 0.5);
+            },
+
+            start() {
+                // Ambil 5 soal acak
+                this.questions = this.shuffle([...riddleBank]).slice(0, 5);
+                this.currentIndex = 0;
+                this.score = 0;
+                this.isProcessing = false;
+
+                document.getElementById('quiz-view').style.display = 'block';
+                document.getElementById('result-view').style.display = 'none';
+                
+                this.loadQuestion();
+            },
+
+            loadQuestion() {
+                const current = this.questions[this.currentIndex];
+                
+                // Update UI
+                document.getElementById('question-number').innerText = `Soal ${this.currentIndex + 1}/5`;
+                document.getElementById('score-text').innerText = `Skor: ${this.score}`;
+                document.getElementById('riddle-text').innerText = current.q;
+                
+                const progress = ((this.currentIndex) / 5) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+
+                // Render Options
+                const container = document.getElementById('options-container');
+                container.innerHTML = '';
+                
+                this.shuffle([...current.options]).forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = opt;
+                    btn.onclick = () => this.checkAnswer(opt, btn);
+                    container.appendChild(btn);
+                });
+            },
+
+            checkAnswer(selected, btn) {
+                if (this.isProcessing) return;
+                this.isProcessing = true;
+
+                const correct = this.questions[this.currentIndex].a;
+                const allBtns = document.querySelectorAll('.option-btn');
+
+                if (selected === correct) {
+                    btn.classList.add('correct');
+                    this.score += 20;
+                } else {
+                    btn.classList.add('wrong');
+                    // Tunjukkan yang benar
+                    allBtns.forEach(b => {
+                        if (b.innerText === correct) b.classList.add('correct');
+                    });
+                }
+
+                // Delay sebelum lanjut
+                setTimeout(() => {
+                    this.currentIndex++;
+                    if (this.currentIndex < 5) {
+                        this.isProcessing = false;
+                        this.loadQuestion();
+                    } else {
+                        this.showResult();
+                    }
+                }, 1500);
+            },
+
+            showResult() {
+                document.getElementById('progress-bar').style.width = `100%`;
+                document.getElementById('quiz-view').style.display = 'none';
+                document.getElementById('result-view').style.display = 'block';
+                document.getElementById('final-score').innerText = this.score;
+
+                const msg = document.getElementById('feedback-msg');
+                if (this.score === 100) msg.innerText = "Jenius! Semua teka-teki terpecahkan!";
+                else if (this.score >= 60) msg = "Bagus! Kamu punya logika yang kuat.";
+                else msg.innerText = "Coba lagi, misteri ini butuh fokus lebih!";
+            }
+        };
+
+        // Mulai permainan saat load
+        window.onload = () => game.start();
+    </script>
+</body>
+</html>
